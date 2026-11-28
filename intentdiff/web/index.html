@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IntentDiff</title>
+<link rel="stylesheet" href="/workspace.css">
+<script src="/workspace.js" defer></script>
+</head>
+<body>
+<header><h1>IntentDiff</h1><p id="mode">Local SQLite workspace</p></header>
+<main>
+<section aria-labelledby="operator-heading">
+<h2 id="operator-heading">Operator access</h2>
+<form id="connect">
+<label for="secret">Operator secret</label>
+<input id="secret" type="password" autocomplete="off" required>
+<button>Connect</button>
+</form>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<div id="workspace" hidden>
+<section>
+<h2>Issues <span id="total"></span></h2>
+<div class="controls">
+<button id="seed">Load synthetic issues</button>
+<label>Import JSON <input type="file" id="dataset" accept=".json,application/json"></label>
+<label>Filter this page <input id="filter" type="search"></label>
+</div>
+<div class="table-wrap">
+<table><thead><tr><th>ID</th><th>Title</th><th>State</th><th>Labels</th><th>Comments</th><th>Version</th></tr></thead><tbody id="issues"></tbody></table>
+</div>
+<div class="controls"><button id="previous">Previous</button><button id="next">Next</button></div>
+</section>
+<section>
+<h2>Propose a task</h2>
+<form id="compose">
+<label for="task">Maintenance request</label>
+<textarea id="task" maxlength="2000" rows="3" required placeholder="Close at most 3 issues inactive for 30 days with zero comments"></textarea>
+<button>Preview plan</button>
+</form>
+</section>
+<section id="demo" hidden>
+<h2>Controlled demo faults</h2>
+<div class="controls">
+<button id="incorrect">Propose four closes against a cap of three</button>
+<label>Next write fault <select id="fault">
+<option value="false_success">False success</option>
+<option value="fail_second">Fail the second action</option>
+<option value="conflict_second">Edit the first issue before compensation</option>
+<option value="timeout_before">Timeout before commit</option>
+<option value="timeout_after">Timeout after commit</option>
+<option value="verification_unavailable">Verification read unavailable</option>
+</select></label>
+<button id="arm">Arm fault</button>
+<label>Issue ID <input id="comment-id" maxlength="64"></label>
+<button id="comment">Add operator comment</button>
+</div>
+</section>
+<section id="review" hidden>
+<h2>Plan review</h2>
+<p id="plan-status"></p>
+<ul id="plan-summary"></ul>
+<div class="controls">
+<button id="approve">Approve exact revision</button>
+<button id="reject">Reject</button>
+<button id="execute">Execute approved plan</button>
+</div>
+<div class="grid">
+<div><h3>Intent and snapshot</h3><pre id="intent"></pre></div>
+<div><h3>Proposed actions and effects</h3><pre id="predicted"></pre></div>
+<div><h3>Classification evidence and plan decisions</h3><pre id="judgments"></pre></div>
+</div>
+</section>
+<section id="execution" hidden>
+<h2>Run evidence</h2><p id="run-status"></p>
+<ul id="run-summary"></ul>
+<div class="controls"><button id="reconcile">Reconcile by reading</button><button id="export">Export JSON report</button></div>
+<div class="grid">
+<div><h3>Observed effects</h3><pre id="observed"></pre></div>
+<div><h3>Action and recovery journal</h3><pre id="journal"></pre></div>
+<div><h3>Verification decisions</h3><pre id="events"></pre></div>
+</div>
+</section>
+<section>
+<h2>Controlled evaluation</h2><button id="bench">Load measured results</button>
+<div class="table-wrap" id="benchmark-summary" hidden>
+<table><thead><tr><th>Executor</th><th>Forbidden effects</th><th>False success</th><th>Failure cases passed</th></tr></thead>
+<tbody id="bench-rows"></tbody></table>
+</div>
+<details id="benchmark-detail" hidden><summary>Raw results and case evidence</summary><pre id="benchmark"></pre></details>
+</section>
+</div>
+</main>
+</body>
+</html>
