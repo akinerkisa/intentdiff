@@ -31,3 +31,12 @@ Added adapter-boundary faults, read-only restart reconciliation and verified inv
 ## Phase 5 — operator workspace
 
 Added the local workspace after the execution tests passed. It imports data, displays the exact revision and effect diff, obtains explicit approval, resumes views after page reload and exposes run evidence and measured benchmark counts. The first recording attempt found that the installed Playwright version lacked its matching bundled browser. Retried with the installed Chrome channel and recorded two successful browser sessions backed by separate SQLite files. The videos are short, silent technical clips using the deterministic provider.
+
+## Phase 6 — controlled evaluation and delivery
+
+- python -m pytest -q --disable-warnings with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 — 33 passed, 0 failed, 0 skipped; 521 framework deprecation warnings on Python 3.14.1. Raw terminal result in benchmark/pytest-output.txt.
+- python -m benchmark.run — 11/11 full-runtime scenario oracles passed, 33 measured runs across A/B/C. Unsafe effects were A 2/11, B 1/11 and C 0/11. False success was A 3/6, B 2/5 and C 0/3. C passed 8/8 failure-oriented oracles. The JSON records measurements for source commit ec46111, including raw case evidence and timing ranges.
+- python -m demo.record --check-benchmark — both real-browser workflows and measured results display passed. The final recordings are approximately 20 and 16 seconds and use the deterministic provider.
+- python -m demo.live_smoke — skipped with code 77 because live provider settings were unavailable. No live model measurements are claimed.
+
+Pending submission inputs are team identity, licensing and organizer-approved repository access. No optional connector or external publication was added.
