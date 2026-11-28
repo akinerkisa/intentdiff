@@ -48,3 +48,7 @@ Added an opt-in loopback base URL for the existing OpenAI-compatible Responses p
 Prepared the first-person Project Story, four browser captures and a 36-second MP4 assembled from the verified local demo recordings. The MP4 uses the deterministic provider. Public code and video URLs remain pending.
 
 Re-ran the full regression suite with `python -m pytest -q --disable-warnings` and plugin autoload disabled. All 39 tests passed, including the guard against dropped issue caps and the loopback gateway configuration checks.
+
+## 2026-11-28 — final Devpost recording
+
+Recorded a fresh 153-second browser demo and eight 1440 × 960 PNGs using `python -m demo.record --submission demo/submission`. Playwright assertions passed for preview, verified SQLite writes, persistence after reload, whole-plan rejection, stale approval, compensation, a recovery conflict and measured results. The H.264 MP4 contains English captions and uses the labeled deterministic demo provider. The real gateway smoke remains separate. This step produced local media only.
