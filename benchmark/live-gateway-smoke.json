@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-28",
+  "test": "demo.live_smoke",
+  "environment": "VPS with loopback OmniRoute gateway and isolated SQLite database",
+  "transport": "OpenAI-compatible Responses API",
+  "requested_model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+  "request": "Triage issues",
+  "synthetic_issue_id": "fresh-scratch-workbook",
+  "classification": {
+    "category": "bug",
+    "confidence_band": "high",
+    "evidence": [
+      {
+        "field": "title",
+        "quote": "crashes on an empty column header"
+      }
+    ]
+  },
+  "reviewed_action": "issue.add_label",
+  "reviewed_plan_digest": "f05a269d61e2b19570e0067560ccc71be6461a7012df0d113d9d814bca585fde",
+  "run_status": "VERIFIED",
+  "observed_labels": ["bug"],
+  "observed_version": 2,
+  "journal_phases": ["MATCH"],
+  "oracle_passed": true,
+  "scope": "One approved end-to-end synthetic run, reported separately from deterministic CrashLab",
+  "other_observations": [
+    "The twelve-second client timeout was insufficient for an auto/cheap intent request.",
+    "A capped triage proposal omitted max_distinct_issues and the compiler required clarification before any approval or write.",
+    "The gateway catalog rejected openrouter/openai/gpt-4.1-mini for this account."
+  ]
+}

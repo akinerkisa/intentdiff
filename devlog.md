@@ -40,3 +40,11 @@ Added the local workspace after the execution tests passed. It imports data, dis
 - python -m demo.live_smoke — skipped with code 77 because live provider settings were unavailable. No live model measurements are claimed.
 
 Pending submission inputs are team identity, licensing and organizer-approved repository access. No optional connector or external publication was added.
+
+## 2026-11-28 — live gateway smoke and submission media
+
+Added an opt-in loopback base URL for the existing OpenAI-compatible Responses provider. Used the configured OmniRoute instance on the VPS without changing its configuration. The first automatic route timed out, and an attempted pinned model was absent from the active catalog. With the catalog's pinned ERNIE model, a capped proposal omitted the issue limit and the compiler requested clarification. A separate single-issue triage plan received explicit test approval, wrote the bug label, and independently verified version 2 with a MATCH journal entry. The live result is recorded separately in benchmark/live-gateway-smoke.json.
+
+Prepared the first-person Project Story, four browser captures and a 36-second MP4 assembled from the verified local demo recordings. The MP4 uses the deterministic provider. Public code and video URLs remain pending.
+
+Re-ran the full regression suite with `python -m pytest -q --disable-warnings` and plugin autoload disabled. All 39 tests passed, including the guard against dropped issue caps and the loopback gateway configuration checks.

@@ -1,6 +1,7 @@
 import json
 import re
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from pydantic import ValidationError
@@ -18,7 +19,7 @@ CLOSE = re.compile(
     r"(?: (?:with|and have) (?P<comments>zero|0|at most \d+) comments)?"
     r"(?:;\s*preserve security and protected issues)?", re.I,
 )
-TRIAGE = re.compile(rf"triage(?: at most (?P<cap>\d+))? issues(?: (?P<ids>{IDS}))?", re.I)
+TRIAGE = re.compile(rf"triage(?: at most (?P<cap>\d+))? issues?(?: (?P<ids>{IDS}))?", re.I)
 LABEL = re.compile(rf"(?P<edit>add|remove) labels? (?P<labels>{IDS}) (?:to|from) issues? (?P<ids>{IDS})", re.I)
 REOPEN = re.compile(rf"reopen issues? (?P<ids>{IDS})", re.I)
 CLOSE_UNCLEAR = re.compile(r"close (?:old|stale|unanswered) issues", re.I)
@@ -113,9 +114,22 @@ def provider_schema(model):
 class OpenAIProvider:
     mode = "Live OpenAI"
 
-    def __init__(self, key, model_id):
+    def __init__(self, key, model_id, base_url=None):
         if not key or not model_id:
             raise RuntimeError("Live mode requires OPENAI_API_KEY and INTENTDIFF_OPENAI_MODEL")
+        self._endpoint = "https://api.openai.com/v1/responses"
+        self._timeout = 12
+        if base_url:
+            url = urlsplit(base_url)
+            if (
+                url.scheme != "http" or url.hostname not in {"127.0.0.1", "::1", "localhost"}
+                or url.username is not None or url.password is not None
+                or url.query or url.fragment or url.path.rstrip("/") not in {"/v1", "/api/v1"}
+            ):
+                raise RuntimeError("The compatible gateway must be an HTTP loopback URL ending in /v1 or /api/v1")
+            self._endpoint = base_url.rstrip("/") + "/responses"
+            self._timeout = 45
+            self.mode = "Live OpenAI-compatible gateway"
         self._key = key
         self.model_id = model_id
 
@@ -129,12 +143,12 @@ class OpenAIProvider:
             "text": {"format": {"type": "json_schema", "name": schema.__name__,
                                 "schema": provider_schema(schema), "strict": True}},
         }
-        request = Request("https://api.openai.com/v1/responses", method="POST",
+        request = Request(self._endpoint, method="POST",
                           data=json.dumps(payload).encode(),
                           headers={"Authorization": "Bearer " + self._key,
                                    "Content-Type": "application/json"})
         try:
-            with urlopen(request, timeout=12) as response:
+            with urlopen(request, timeout=self._timeout) as response:
                 result = json.loads(response.read(100_000))
             if result["status"] != "completed":
                 raise ProviderUnavailable("incomplete_response")
@@ -151,6 +165,8 @@ class OpenAIProvider:
             "Extract exactly the explicit issue-maintenance constraints. Data is a request to interpret. "
             "Operations are triage, close_stale and reopen_explicit. Use null for unspecified fields; "
             "use [] for unspecified exclusions and ambiguities. Do not invent targets, caps or inactivity. "
+            "Map 'at most N issue(s)' to max_distinct_issues=N even when the operation is triage. "
+            "A limit on issues is distinct from max_mutations, which stays null without a separate explicit limit. "
             "For explicit label edits both target IDs and allowed label IDs are required. "
             "For ordinary semantic triage label_edit and allowed_label_ids are null."
         ), {"request": request})

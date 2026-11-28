@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from intentdiff.api import create_app
-from intentdiff.compiler import FakeProvider
+from intentdiff.compiler import FakeProvider, OpenAIProvider
 from test_policy import NOW, issue
 from test_runtime import AUTH, SECRET
 
@@ -10,6 +10,11 @@ from test_runtime import AUTH, SECRET
 class Malformed(FakeProvider):
     def interpret(self, request):
         return {"operation": "triage", "tool": "unregistered"}
+
+
+class OmitsIssueCap(FakeProvider):
+    def interpret(self, request):
+        return {"operation": "triage"}
 
 
 @pytest.fixture
@@ -79,6 +84,15 @@ def test_T05_rejects_malformed_model(workspace):
         assert client.get("/api/v1/issues", headers=AUTH).json()["items"][0]["version"] == 1
 
 
+def test_live_proposal_that_drops_requested_cap_requires_clarification(workspace):
+    with workspace(OmitsIssueCap()) as client:
+        upload(client, issue("one"))
+        result = propose(client, "Triage at most 1 issue")
+        assert result["status"] == "NEEDS_CLARIFICATION"
+        assert result["decisions"][0]["reason_codes"] == ["model_and_supported_intent_differ"]
+        assert client.get("/api/v1/issues", headers=AUTH).json()["items"][0]["version"] == 1
+
+
 def test_explicit_label_actions_project_sequential_versions(workspace):
     with workspace() as client:
         upload(client, issue("a", labels=["bug", "feature"]))
@@ -140,3 +154,36 @@ def test_nonzero_exact_comment_condition_is_not_treated_as_maximum(workspace):
     with workspace() as client:
         upload(client, issue("a"))
         assert propose(client, "Close issues inactive for 30 days with 2 comments")["status"] == "NEEDS_CLARIFICATION"
+
+
+@pytest.mark.parametrize("base_url", [
+    "https://example.org/v1",
+    "http://192.0.2.1/v1",
+    "http://127.0.0.1/api/v1?target=remote",
+    "http://someone@127.0.0.1/api/v1",
+])
+def test_gateway_rejects_nonlocal_or_ambiguous_base(base_url):
+    with pytest.raises(RuntimeError, match="loopback"):
+        OpenAIProvider("test-key", "test-model", base_url)
+
+
+def test_gateway_requests_responses_with_strict_schema(monkeypatch):
+    from io import BytesIO
+    import json
+
+    def upstream(request, timeout):
+        assert request.full_url == "http://127.0.0.1:20128/api/v1/responses"
+        assert timeout == 45
+        payload = json.loads(request.data)
+        assert payload["text"]["format"]["strict"] is True
+        return BytesIO(json.dumps({
+            "status": "completed",
+            "output": [{"type": "message", "content": [
+                {"type": "output_text", "text": '{"operation":"triage","max_distinct_issues":1}'},
+            ]}],
+        }).encode())
+
+    monkeypatch.setattr("intentdiff.compiler.urlopen", upstream)
+    provider = OpenAIProvider("test-key", "test-model", "http://127.0.0.1:20128/api/v1")
+    assert provider.mode == "Live OpenAI-compatible gateway"
+    assert provider.interpret("Triage at most 1 issues")["operation"] == "triage"

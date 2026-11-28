@@ -33,7 +33,7 @@ Comma-separated IDs are case-sensitive. Unsupported wording and ambiguous terms 
 
 The default workspace is visibly labeled **Deterministic test/demo (no live LLM)**. To use a live model, set `OPENAI_API_KEY` in your environment and set `INTENTDIFF_OPENAI_MODEL` to a configured model that supports Responses API Structured Outputs. Start `python -m intentdiff --live`. This mode sends the task text and issue title/body to OpenAI. Use synthetic data for the hackathon. The operator secret never leaves the local app. Fault controls run only in deterministic mode.
 
-To run the separate synthetic live smoke case, explicitly opt in with `python -m demo.live_smoke`. A missing key or model exits with code 77. During implementation the key was unavailable, so the live provider was not tested.
+To run the separate synthetic live smoke case, explicitly opt in with `python -m demo.live_smoke`. A missing key or model exits with code 77. For an OpenAI-compatible gateway on the same host, set `INTENTDIFF_OPENAI_BASE_URL` to its loopback base ending in `/v1` or `/api/v1` and use its key and model ID. A live OmniRoute smoke test on synthetic data reached `VERIFIED`. See the [live smoke evidence](benchmark/live-gateway-smoke.json).
 
 ## Reproduce the evidence
 
